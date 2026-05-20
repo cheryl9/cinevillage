@@ -1,0 +1,103 @@
+<%
+  // Build URL helper - dynamically includes all passed parameters
+  function buildPageUrl(page, params) {
+    let url = '?page=' + page;
+    if (params.search) url += '&search=' + encodeURIComponent(params.search);
+    if (params.genre) url += '&genre=' + encodeURIComponent(params.genre);
+    if (params.language) url += '&language=' + encodeURIComponent(params.language);
+    if (params.rating) url += '&rating=' + encodeURIComponent(params.rating);
+    if (params.date) url += '&date=' + encodeURIComponent(params.date);
+    if (params.status) url += '&status=' + encodeURIComponent(params.status);
+    if (params.region) url += '&region=' + encodeURIComponent(params.region);
+    if (params.cinema) url += '&cinema=' + encodeURIComponent(params.cinema);
+    return url;
+  }
+
+  // Pagination logic (matching client-side: show page 1, up to 3 around current, and last page)
+  const maxVisible = 3;
+  let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+  let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+%>
+
+<div style="display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 32px; padding-bottom: 20px; flex-wrap: wrap;">
+  
+  <!-- Previous Button -->
+  <% if (currentPage > 1) { %>
+    <a href="<%= buildPageUrl(currentPage - 1, { search, genre, language, rating, date, status, region, cinema }) %>" 
+       style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #e5e5e5; border: 1px solid #444; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 500;">
+      ← Prev
+    </a>
+  <% } else { %>
+    <span style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #555; border: 1px solid transparent; border-radius: 6px; cursor: not-allowed; font-size: 13px; font-weight: 500;">
+      ← Prev
+    </span>
+  <% } %>
+
+  <!-- Page 1 -->
+  <% if (currentPage === 1) { %>
+    <span style="padding: 8px 12px; margin: 0 4px; background: #e50914; color: #e5e5e5; border: 1px solid #e50914; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
+      1
+    </span>
+  <% } else { %>
+    <a href="<%= buildPageUrl(1, { search, genre, language, rating, date, status, region, cinema }) %>" 
+       style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #e5e5e5; border: 1px solid #444; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 400;">
+      1
+    </a>
+  <% } %>
+
+  <!-- Ellipsis after page 1 -->
+  <% if (startPage > 2) { %>
+    <span style="padding: 8px 4px; color: #555; font-size: 13px;">...</span>
+  <% } %>
+
+  <!-- Pages around current (excluding 1 and last page) -->
+  <% for (let i = startPage; i <= endPage; i++) { %>
+    <% if (i !== 1 && i !== totalPages) { %>
+      <% if (i === currentPage) { %>
+        <span style="padding: 8px 12px; margin: 0 4px; background: #e50914; color: #e5e5e5; border: 1px solid #e50914; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
+          <%= i %>
+        </span>
+      <% } else { %>
+        <a href="<%= buildPageUrl(i, { search, genre, language, rating, date, status, region, cinema }) %>" 
+           style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #e5e5e5; border: 1px solid #444; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 400;">
+          <%= i %>
+        </a>
+      <% } %>
+    <% } %>
+  <% } %>
+
+  <!-- Ellipsis before last page -->
+  <% if (endPage < totalPages - 1) { %>
+    <span style="padding: 8px 4px; color: #555; font-size: 13px;">...</span>
+  <% } %>
+
+  <!-- Last page (if more than 1 page) -->
+  <% if (totalPages > 1) { %>
+    <% if (currentPage === totalPages) { %>
+      <span style="padding: 8px 12px; margin: 0 4px; background: #e50914; color: #e5e5e5; border: 1px solid #e50914; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
+        <%= totalPages %>
+      </span>
+    <% } else { %>
+      <a href="<%= buildPageUrl(totalPages, { search, genre, language, rating, date, status, region, cinema }) %>" 
+         style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #e5e5e5; border: 1px solid #444; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 400;">
+        <%= totalPages %>
+      </a>
+    <% } %>
+  <% } %>
+
+  <!-- Next Button -->
+  <% if (currentPage < totalPages) { %>
+    <a href="<%= buildPageUrl(currentPage + 1, { search, genre, language, rating, date, status, region, cinema }) %>" 
+       style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #e5e5e5; border: 1px solid #444; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 500;">
+      Next →
+    </a>
+  <% } else { %>
+    <span style="padding: 8px 12px; margin: 0 4px; background: #1a1a1a; color: #555; border: 1px solid transparent; border-radius: 6px; cursor: not-allowed; font-size: 13px; font-weight: 500;">
+      Next →
+    </span>
+  <% } %>
+</div>

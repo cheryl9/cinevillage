@@ -1,0 +1,66 @@
+<%- include('../partials/head', { title: 'Cinemas', page: 'cinemas' }) %>
+
+<div class="main">
+    <div class="top">
+        <h1>Cinemas</h1>
+        <a href="/admin/cinemas/create" class="btn">+ New Cinema</a>
+    </div>
+
+    <form action="/admin/cinemas" method="GET" class="search-bar">
+        <input type="text" name="search" placeholder="Search by name..." value="<%= search %>" />
+        <select name="region">
+            <option value="">All Regions</option>
+            <% regions.forEach(r => { %>
+                <option value="<%= r %>" <%= region === r ? 'selected' : '' %>><%= r %></option>
+            <% }) %>
+        </select>
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="Active"  <%= status === 'Active'  ? 'selected' : '' %>>Active</option>
+            <option value="Closed"  <%= status === 'Closed'  ? 'selected' : '' %>>Closed</option>
+        </select>
+        <button type="submit">Search</button>
+        <a href="/admin/cinemas">Clear</a>
+    </form>
+
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Cinema Name</th>
+                <th>Region</th>
+                <th>Halls</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (cinemas.length === 0) { %>
+                <tr><td colspan="5" class="empty">No cinemas found.</td></tr>
+            <% } else { %>
+                <% cinemas.forEach(cinema => { %>
+                    <tr>
+                        <td><strong><%= cinema.name %></strong></td>
+                        <td style="color:#888"><%= cinema.region %></td>
+                        <td style="color:#aaa"><%= cinema.hallCount %> hall<%= cinema.hallCount !== 1 ? 's' : '' %></td>
+                        <td><span class="badge <%= cinema.status === 'Active' ? 'active' : 'closed' %>"><%= cinema.status %></span></td>
+                        <td>
+                            <div class="actions">
+                                <a href="/admin/cinemas/<%= cinema._id %>" class="btn-sm btn-view">View Halls</a>
+                                <a href="/admin/cinemas/<%= cinema._id %>/edit" class="btn-sm btn-edit">Edit</a>
+                                <form action="/admin/cinemas/<%= cinema._id %>/delete" method="POST" data-confirm-delete="Delete <%= cinema.name %>? This will also delete all halls in this cinema%>.">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+    <%- include('../partials/pagination', { currentPage, totalPages, search, region, status }) %>
+</div>
+
+<%- include('../partials/foot') %>

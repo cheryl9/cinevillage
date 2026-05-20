@@ -1,0 +1,68 @@
+<%- include('../partials/head', { title: 'Dashboard', page: 'dashboard' }) %>
+
+<div class="main">
+
+    <h1 style="margin-bottom:6px">Dashboard</h1>
+    <p class="subtitle">Welcome back! Here's what's happening today.</p>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">Active Movies</div>
+            <div class="value"><%= stats.totalMovies %></div>
+        </div>
+        <div class="card">
+            <div class="label">Screenings Today</div>
+            <div class="value"><%= stats.totalScreeningsToday %></div>
+        </div>
+        <div class="card">
+            <div class="label">Upcoming (Next 5)</div>
+            <div class="value"><%= stats.upcomingScreenings.length %></div>
+        </div>
+        <div class = "card">
+            <div class="label">Total Revenue</div>
+            <div class="value">$<%= (stats.totalRevenue || 0).toFixed(2) %></div>
+        </div>
+        <div class = "card">
+            <div class="label">Total Tickets Sold</div>
+            <div class="value"><%= stats.totalTickets || 0 %></div>
+        </div>
+        <div class = "card">
+            <div class="label">Revenue Today</div>
+            <div class="value">$<%= (stats.revenueToday || 0).toFixed(2) %></div>
+        </div>
+        <div class="card">
+            <div class="label">Tickets Sold Today</div>
+            <div class="value"><%= stats.ticketsSoldToday || 0 %></div>
+        </div>
+    </div>
+
+    <div class="section-title">Upcoming Screenings</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Movie</th>
+                <th>Hall</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (stats.upcomingScreenings.length === 0) { %>
+                <tr><td colspan="5" class="empty">No upcoming screenings scheduled.</td></tr>
+            <% } else { %>
+                <% stats.upcomingScreenings.forEach(screening => { %>
+                    <tr>
+                        <td><%= screening.movie.title %></td>
+                        <td><%= screening.hall.name %></td>
+                        <td><%= new Date(screening.startTime).toLocaleString() %></td>
+                        <td><%= new Date(screening.endTime).toLocaleString() %></td>
+                        <td><span class="badge scheduled"><%= screening.status %></span></td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/foot') %>

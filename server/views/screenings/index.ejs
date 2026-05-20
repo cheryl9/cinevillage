@@ -1,0 +1,88 @@
+<%- include('../partials/head', { title: 'Screenings', page: 'screenings' }) %>
+
+<div class="main">
+    <div class="top">
+        <h1>Screenings</h1>
+        <a href="/admin/screenings/create" class="btn">+ New Screening</a>
+    </div>
+
+    <form action="/admin/screenings" method="GET" class="search-bar">
+        <input type="text" name="search" placeholder="Search by movie title..." value="<%= search %>" />
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="Scheduled" <%= status === 'Scheduled' ? 'selected' : '' %>>Scheduled</option>
+            <option value="Completed" <%= status === 'Completed' ? 'selected' : '' %>>Completed</option>
+            <option value="Cancelled" <%= status === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+        </select>
+        <select name="date">
+            <option value="">All Dates</option>
+            <option value="today"    <%= date === 'today'    ? 'selected' : '' %>>Today</option>
+            <option value="week"     <%= date === 'week'     ? 'selected' : '' %>>This Week</option>
+            <option value="upcoming" <%= date === 'upcoming' ? 'selected' : '' %>>Upcoming</option>
+        </select>
+        <select name="cinema">
+            <option value="">All Cinemas</option>
+            <% cinemas.forEach(c => { %>
+                <option value="<%= c._id %>" <%= cinema === c._id.toString() ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %>
+        </select>
+        <button type="submit">Search</button>
+        <a href="/admin/screenings">Clear</a>
+    </form>
+
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Movie</th>
+                <th>Hall</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (screenings.length === 0) { %>
+                <tr><td colspan="6" class="empty">No screenings found.</td></tr>
+            <% } else { %>
+                <% screenings.forEach(screening => { %>
+                    <tr>
+                        <td><%= screening.movie ? screening.movie.title : '—' %></td>
+                        <td>
+                            <div class="hall-info">
+                                <%= screening.hall ? screening.hall.name : '—' %>
+                                <% if (screening.hall && screening.hall.cinema) { %>
+                                    <small> <%= screening.hall.cinema.name %></small>
+                                <% } %>
+                            </div>
+                        </td>
+                        <td><%= new Date(screening.startTime).toLocaleString() %></td>
+                        <td><%= new Date(screening.endTime).toLocaleString() %></td>
+                        <td>
+                            <span class="badge <%= screening.status.toLowerCase() %>">
+                                <%= screening.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <% if (screening.status === 'Scheduled') { %>
+                                    <a href="/admin/screenings/<%= screening._id %>/view" class="btn-sm">View Seats</a>  
+                                    <a href="/admin/screenings/<%= screening._id %>/edit" class="btn-sm btn-edit">Edit</a>
+                                <% } %>
+                                <form action="/admin/screenings/<%= screening._id %>/delete" method="POST" data-confirm-delete="Delete this screening?">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+    <%- include('../partials/pagination', { currentPage, totalPages, search, status, date, cinema }) %>
+</div>
+
+<%- include('../partials/foot') %>

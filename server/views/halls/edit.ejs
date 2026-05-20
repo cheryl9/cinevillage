@@ -1,0 +1,156 @@
+<%- include('../partials/head', { title: 'Edit Hall', page: 'cinemas' }) %>
+
+<div class="main">
+
+    <div class="breadcrumb">
+        <a href="/admin/cinemas">Cinemas</a> ›
+        <a href="/admin/cinemas/<%= cinema._id %>"><%= cinema.name %></a> › Edit Hall
+    </div>
+    <h1 style="margin-bottom:30px">Edit Hall</h1>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-width:1100px;">
+        <div class="form-box">
+            <% if (error) { %><div class="error"><%= error %></div><% } %>
+            <form action="/admin/cinemas/<%= cinema._id %>/halls/<%= hall._id %>/edit" method="POST" id="hallForm" onsubmit="injectSeatMap()">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <label>Hall Name</label>
+                <input type="text" name="name" value="<%= hall.name %>" required />
+                <div class="form-row">
+                    <div>
+                        <label>Rows</label>
+                        <input type="number" name="rows" id="rowsInput" min="1" max="50" value="<%= hall.rows %>" required />
+                    </div>
+                    <div>
+                        <label>Columns per Row</label>
+                        <input type="number" name="columns" id="colsInput" min="1" max="50" value="<%= hall.columns %>" required />
+                    </div>
+                </div>
+                <label>Status</label>
+                <select name="status">
+                    <option value="Active" <%= hall.status === 'Active' ? 'selected' : '' %>>Active</option>
+                    <option value="Under Maintenance" <%= hall.status === 'Under Maintenance' ? 'selected' : '' %>>Under Maintenance</option>
+                    <option value="Closed" <%= hall.status === 'Closed' ? 'selected' : '' %>>Closed</option>
+                </select>
+                <div class="section-title">Row Seat Types</div>
+                <p style="font-size:12px;color:#666;margin-bottom:16px;">Set a default type per row, then <strong style="color:#aaa">click any seat</strong> in the preview to override individually.</p>
+                <button type="button" class="btn-secondary" onclick="generateRows()">Regenerate Rows</button>
+                <div id="rowTypeConfig" style="margin-top:16px;"></div>
+                <input type="hidden" name="seatMap" id="seatMapInput" />
+                <div class="buttons" style="margin-top:20px;">
+                    <button type="submit" class="btn">Save Changes</button>
+                    <a href="/admin/cinemas/<%= cinema._id %>" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div>
+            <div class="preview-box">
+                <div class="preview-title">SCREEN</div>
+                <div class="screen"></div>
+                <div class="editor-hint">Click a seat to cycle: Normal → Couple → Wheelchair → VIP → Blocked</div>
+                <div class="preview-grid" id="seatPreview"></div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#4caf50"></div> Normal</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div> Couple</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#64b5f6"></div> Wheelchair</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#ce93d8"></div> VIP</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#1e1e1e;border:1px dashed #3a3a3a"></div> Blocked</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="seat-tooltip" id="seatTooltip"></div>
+
+<script>
+    const existingSeatMap = <%- JSON.stringify(hall.seatMap || null) %>;
+    const existingRowTypes = <%- JSON.stringify(hall.rowTypes || []) %>;
+    const rowLabels = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const TYPES = ['Normal', 'Couple', 'Wheelchair', 'VIP', 'Blocked'];
+    let seatMap = [];
+    let totalCols = 0;
+
+    function buildRow(cols, type) {
+        if (type === 'Couple') { const row = Array(Math.floor(cols / 2)).fill('Couple'); if (cols % 2 !== 0) row.push('Normal'); return row; }
+        return Array(cols).fill(type);
+    }
+    function physicalSeats(row) { return row.reduce((sum, t) => sum + (t === 'Couple' ? 2 : 1), 0); }
+    function buildInitialSeatMap(rows, cols) {
+        seatMap = []; totalCols = cols;
+        for (let i = 0; i < rows; i++) {
+            seatMap[i] = (existingSeatMap && existingSeatMap[i]) ? existingSeatMap[i] : buildRow(cols, existingRowTypes[i] || 'Normal');
+        }
+    }
+    function generateRows() {
+        const rows = parseInt(document.getElementById('rowsInput').value);
+        const cols = parseInt(document.getElementById('colsInput').value);
+        if (!rows || !cols || rows < 1 || cols < 1) { alert('Please enter valid rows and columns first'); return; }
+        totalCols = cols;
+        const oldMap = seatMap; seatMap = [];
+        for (let i = 0; i < rows; i++) {
+            const existingSelect = document.querySelector(`select[name="rowType_${i}"]`);
+            const rowDefault = existingSelect ? existingSelect.value : (existingRowTypes[i] || 'Normal');
+            seatMap[i] = (oldMap[i] && oldMap[i].length > 0) ? oldMap[i] : buildRow(cols, rowDefault);
+        }
+        const config = document.getElementById('rowTypeConfig'); config.innerHTML = '';
+        for (let i = 0; i < rows; i++) {
+            const label = rowLabels[i] || `Row ${i + 1}`;
+            const firstType = seatMap[i][0] || 'Normal';
+            const dropdownVal = firstType === 'Blocked' ? 'Normal' : firstType;
+            config.innerHTML += `<div class="row-config"><span class="row-label">Row ${label}</span><select name="rowType_${i}" onchange="applyRowType(${i})"><option value="Normal" ${dropdownVal==='Normal'?'selected':''}>Normal</option><option value="Couple" ${dropdownVal==='Couple'?'selected':''}>Couple</option><option value="Wheelchair" ${dropdownVal==='Wheelchair'?'selected':''}>Wheelchair</option><option value="VIP" ${dropdownVal==='VIP'?'selected':''}>VIP</option></select></div>`;
+        }
+        renderPreview();
+    }
+    function applyRowType(rowIndex) { seatMap[rowIndex] = buildRow(totalCols, document.querySelector(`select[name="rowType_${rowIndex}"]`).value); renderPreview(); }
+    function cycleSeat(rowIndex, seatIndex) {
+        const current = seatMap[rowIndex][seatIndex];
+        const next = TYPES[(TYPES.indexOf(current) + 1) % TYPES.length];
+        if (next === 'Couple') {
+            if (current !== 'Couple') {
+                if (physicalSeats(seatMap[rowIndex]) >= totalCols) {
+                    if (seatIndex + 1 < seatMap[rowIndex].length) { seatMap[rowIndex][seatIndex] = 'Couple'; seatMap[rowIndex].splice(seatIndex + 1, 1); }
+                    else { seatMap[rowIndex][seatIndex] = 'Wheelchair'; }
+                } else { seatMap[rowIndex][seatIndex] = 'Couple'; }
+            }
+        } else {
+            if (current === 'Couple') { seatMap[rowIndex][seatIndex] = next; if (physicalSeats(seatMap[rowIndex]) < totalCols) seatMap[rowIndex].splice(seatIndex + 1, 0, next); }
+            else { seatMap[rowIndex][seatIndex] = next; }
+        }
+        renderPreview();
+    }
+    function renderPreview() {
+        const preview = document.getElementById('seatPreview'); preview.innerHTML = '';
+        for (let i = 0; i < seatMap.length; i++) {
+            const rowDiv = document.createElement('div'); rowDiv.className = 'preview-row';
+            rowDiv.innerHTML = `<span class="preview-row-label">${rowLabels[i] || i + 1}</span>`;
+            for (let j = 0; j < seatMap[i].length; j++) {
+                const type = (seatMap[i][j] || 'Normal').toLowerCase();
+                const seat = document.createElement('div'); seat.className = `seat ${type}`;
+                if (type === 'couple') seat.style.width = '39px';
+                if (type === 'blocked') seat.textContent = '×';
+                const ci = i, cj = j;
+                seat.addEventListener('click', () => cycleSeat(ci, cj)); addTooltip(seat); rowDiv.appendChild(seat);
+            }
+            preview.appendChild(rowDiv);
+        }
+    }
+    function addTooltip(seat) {
+        seat.addEventListener('mousemove', e => {
+            const type = [...seat.classList].find(c => TYPES.map(t => t.toLowerCase()).includes(c)) || 'normal';
+            const tip = document.getElementById('seatTooltip');
+            tip.textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} — click to cycle`;
+            tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 30) + 'px';
+        });
+        seat.addEventListener('mouseleave', () => { document.getElementById('seatTooltip').style.display = 'none'; });
+    }
+    function injectSeatMap() { document.getElementById('seatMapInput').value = JSON.stringify(seatMap); }
+    document.getElementById('colsInput').addEventListener('input', () => { if (seatMap.length > 0) { totalCols = parseInt(document.getElementById('colsInput').value) || totalCols; generateRows(); } });
+    window.onload = function () {
+        const rows = parseInt(document.getElementById('rowsInput').value);
+        const cols = parseInt(document.getElementById('colsInput').value);
+        if (rows && cols) { buildInitialSeatMap(rows, cols); generateRows(); }
+    };
+</script>
+
+<%- include('../partials/foot') %>

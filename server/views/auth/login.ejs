@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVillage | Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: white;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+            color: #e50914;
+        }
+
+        p.subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #3a0000;
+            color: #ff6b6b;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border: 1px solid #ff000033;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #e50914;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #c4070f;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>CineVillage</h1>
+        <p class="subtitle">Admin Portal — Staff Access Only</p>
+
+        <% if (error) { %>
+            <div class="error"><%= error %></div>
+        <% } %>
+
+        <form action="/dologin" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Email</label>
+            <input type="email" name="email" placeholder="admin@cinevillage.com" required />
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="••••••••" required />
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div style="margin-top: 20px; text-align: center; font-size: 14px;">
+            <a href="/forgot-password" style="color: #e50914; text-decoration: none;">Forgot password?</a>
+        </div>
+    </div>
+</body>
+<script src="/security.js"></script>
+</html>

@@ -1,0 +1,58 @@
+<%- include('../partials/head', { title: 'Edit Movie', page: 'movies' }) %>
+
+<div class="main">
+    <h1 style="margin-bottom:30px">Edit Movie</h1>
+    <div class="form-box">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <% if (hasFutureScreenings) { %>
+            <div class="warning"> This movie has future screenings. Title and duration cannot be changed.</div>
+        <% } %>
+        <form action="/admin/movies/<%= movie._id %>/edit" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Title</label>
+            <input type="text" name="title" value="<%= movie.title %>" <%= hasFutureScreenings ? 'disabled' : '' %> required />
+            <div class="form-row">
+                <div>
+                    <label>Duration (minutes)</label>
+                    <input type="number" name="duration" value="<%= movie.duration %>" <%= hasFutureScreenings ? 'disabled' : '' %> min="1" required />
+                </div>
+                <div>
+                    <label>Rating</label>
+                    <select name="rating" required>
+                        <option value="G"    <%= movie.rating === 'G'    ? 'selected' : '' %>>G</option>
+                        <option value="PG"   <%= movie.rating === 'PG'   ? 'selected' : '' %>>PG</option>
+                        <option value="PG13" <%= movie.rating === 'PG13' ? 'selected' : '' %>>PG13</option>
+                        <option value="NC16" <%= movie.rating === 'NC16' ? 'selected' : '' %>>NC16</option>
+                        <option value="M18"  <%= movie.rating === 'M18'  ? 'selected' : '' %>>M18</option>
+                        <option value="R21"  <%= movie.rating === 'R21'  ? 'selected' : '' %>>R21</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label>Genre</label>
+                    <input type="text" name="genre" value="<%= movie.genre %>" required />
+                </div>
+                <div>
+                    <label>Language</label>
+                    <input type="text" name="language" value="<%= movie.language %>" required />
+                </div>
+            </div>
+            <label>Release Date</label>
+            <input type="date" name="releaseDate" value="<%= new Date(movie.releaseDate).toISOString().split('T')[0] %>" required />
+            <label>Description</label>
+            <textarea name="description"><%= movie.description %></textarea>
+            <% if (movie.posterURL) { %>
+                <img src="<%= movie.posterURL %>" class="poster-preview" />
+            <% } %>
+            <label>Update Poster</label>
+            <input type="file" name="poster" accept="image/*" style="padding:8px 14px;" />
+            <div class="buttons">
+                <button type="submit" class="btn">Save Changes</button>
+                <a href="/admin/movies" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title: 'Create Movie', page: 'movies' }) %>
+
+<div class="main">
+    <h1 style="margin-bottom:30px">Create New Movie</h1>
+    <div class="form-box">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form action="/admin/movies/create" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Title</label>
+            <input type="text" name="title" placeholder="e.g. Avengers" required />
+            <div class="form-row">
+                <div>
+                    <label>Duration (mins)</label>
+                    <input type="number" name="duration" min="1" placeholder="e.g. 120" required />
+                </div>
+                <div>
+                    <label>Rating</label>
+                    <select name="rating" required>
+                        <option value="">Select...</option>
+                        <option value="G">G</option>
+                        <option value="PG">PG</option>
+                        <option value="PG13">PG13</option>
+                        <option value="NC16">NC16</option>
+                        <option value="M18">M18</option>
+                        <option value="R21">R21</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div>
+                    <label>Genre</label>
+                    <input type="text" name="genre" placeholder="e.g. Action" required />
+                </div>
+                <div>
+                    <label>Language</label>
+                    <input type="text" name="language" placeholder="e.g. English" required />
+                </div>
+            </div>
+            <label>Release Date</label>
+            <input type="date" name="releaseDate" required />
+            <label>Description</label>
+            <textarea name="description" placeholder="Brief synopsis..."></textarea>
+            <label>Poster Image</label>
+            <input type="file" name="poster" accept="image/*" style="padding:8px 14px;" />
+            <div class="buttons">
+                <button type="submit" class="btn">Create Movie</button>
+                <a href="/admin/movies" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/foot') %>

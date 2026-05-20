@@ -1,0 +1,37 @@
+<%- include('../partials/head', { title: 'Create Screening', page: 'screenings' }) %>
+
+<div class="main">
+    <h1 style="margin-bottom:30px">Create New Screening</h1>
+    <div class="form-box">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form action="/admin/screenings/create" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Movie</label>
+            <select name="movieId" required>
+                <option value="">Select a movie</option>
+                <% movies.forEach(movie => { %>
+                    <option value="<%= movie._id %>"><%= movie.title %> (<%= movie.duration %> mins)</option>
+                <% }) %>
+            </select>
+            <label>Hall</label>
+            <select name="hallId" required>
+                <option value="">Select a hall</option>
+                <% halls.forEach(hall => { %>
+                    <% if (hall.status === 'Active') { %>
+                        <option value="<%= hall._id %>">
+                            <%= hall.cinema ? hall.cinema.name + ' — ' : '' %><%= hall.name %> (Cap: <%= hall.capacity %>)
+                        </option>
+                    <% } %>
+                <% }) %>
+            </select>
+            <label>Start Date &amp; Time</label>
+            <input type="datetime-local" name="startTime" required />
+            <div class="buttons">
+                <button type="submit" class="btn">Create Screening</button>
+                <a href="/admin/screenings" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVillage | <%= title %></title>
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+<div class="sidebar">
+    <h2>CineVillage</h2>
+    <a href="/admin/dashboard" <%= page === 'dashboard'  ? 'class="active"' : '' %>>Dashboard</a>
+    <a href="/admin/cinemas"   <%= page === 'cinemas'    ? 'class="active"' : '' %>>Cinemas</a>
+    <a href="/admin/movies"    <%= page === 'movies'     ? 'class="active"' : '' %>>Movies</a>
+    <a href="/admin/screenings"<%= page === 'screenings' ? 'class="active"' : '' %>>Screenings</a>
+        <a href="/admin/bookings"<%= page === 'bookings' ? 'class="active"' : '' %>>Bookings</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>

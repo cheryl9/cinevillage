@@ -1,0 +1,98 @@
+<%- include('../partials/head', { title: 'Cinemas', page: 'cinemas' }) %>
+
+<div class="main">
+    <div class="breadcrumb">
+        <a href="/admin/cinemas">Cinemas</a> › <%= cinema.name %>
+    </div>
+
+    <div class="top">
+        <div>
+            <h1><%= cinema.name %></h1>
+            <div class="cinema-meta">
+                <span style="font-size:13px;color:#666"><%= cinema.region %></span>
+                <span class="badge <%= cinema.status === 'Active' ? 'active' : 'closed' %>"><%= cinema.status %></span>
+                <a href="/admin/cinemas/<%= cinema._id %>/edit" class="btn-outline">Edit Cinema</a>
+            </div>
+        </div>
+        <a href="/admin/cinemas/<%= cinema._id %>/halls/create" class="btn">+ New Hall</a>
+    </div>
+
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Hall Name</th>
+                <th>Layout</th>
+                <th>Capacity</th>
+                <th>Seat Types</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (halls.length === 0) { %>
+                <tr><td colspan="6" class="empty">No halls yet. <a href="/admin/cinemas/<%= cinema._id %>/halls/create" style="color:#e50914">Add one</a>.</td></tr>
+            <% } else { %>
+                <% halls.forEach(hall => { %>
+                    <tr>
+                        <td><strong><%= hall.name %></strong><br><small style="color:#666"><%= hall.rows %> rows × <%= hall.columns %> cols</small></td>
+                        <td>
+                            <div class="seat-preview">
+                                <% if (hall.seatMap) { %>
+                                    <% hall.seatMap.forEach(row => { %>
+                                        <div class="seat-row">
+                                            <% row.forEach(t => { %><div class="seat <%= t.toLowerCase() %>"></div><% }) %>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    <% for (let r = 0; r < hall.rows; r++) { %>
+                                        <div class="seat-row">
+                                            <% for (let c = 0; c < hall.columns; c++) { %>
+                                                <div class="seat <%= (hall.rowTypes && hall.rowTypes[r]) ? hall.rowTypes[r].toLowerCase() : 'normal' %>"></div>
+                                            <% } %>
+                                        </div>
+                                    <% } %>
+                                <% } %>
+                            </div>
+                        </td>
+                        <td><%= hall.capacity %></td>
+                        <td>
+                            <%
+                                const uniqueTypes = hall.seatMap
+                                    ? [...new Set(hall.seatMap.flat())]
+                                    : [...new Set(hall.rowTypes || ['Normal'])];
+                                const typeColors = {
+                                    Normal:     { bg: '#1a3a1a', fg: '#4caf50' },
+                                    Couple:     { bg: '#3a2a00', fg: '#ff9800' },
+                                    Wheelchair: { bg: '#1a2a3a', fg: '#64b5f6' },
+                                    VIP:        { bg: '#2a1a3a', fg: '#ce93d8' },
+                                    Blocked:    { bg: '#1e1e1e', fg: '#555' }
+                                };
+                            %>
+                            <% uniqueTypes.forEach(t => { const c = typeColors[t] || typeColors.Normal; %>
+                                <span class="type-chip" style="background:<%= c.bg %>;color:<%= c.fg %>"><%= t %></span>
+                            <% }) %>
+                        </td>
+                        <td>
+                            <span class="badge <%= hall.status === 'Active' ? 'active' : hall.status === 'Under Maintenance' ? 'maintenance' : 'closed' %>">
+                                <%= hall.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="/admin/cinemas/<%= cinema._id %>/halls/<%= hall._id %>/edit" class="btn-sm btn-edit">Edit</a>
+                                <form action="/admin/cinemas/<%= cinema._id %>/halls/<%= hall._id %>/delete" method="POST" data-confirm-delete="Delete this hall?">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                    <button type="submit" class="btn-sm btn-delete">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/foot') %>

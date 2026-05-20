@@ -1,0 +1,77 @@
+<%- include('../partials/head', { title: 'Movies', page: 'movies' }) %>
+
+<div class="main">
+    <div class="top">
+        <h1>Movies</h1>
+        <a href="/admin/movies/create" class="btn">+ Add Movie</a>
+    </div>
+
+    <form action="/admin/movies" method="GET" class="search-bar">
+        <input type="text" name="search" placeholder="Search by title..." value="<%= search %>" />
+        <select name="genre">
+            <option value="">All Genres</option>
+            <% genres.forEach(g => { %>
+                <option value="<%= g %>" <%= genre === g ? 'selected' : '' %>><%= g %></option>
+            <% }) %>
+        </select>
+        <select name="language">
+            <option value="">All Languages</option>
+            <% languages.forEach(l => { %>
+                <option value="<%= l %>" <%= language === l ? 'selected' : '' %>><%= l %></option>
+            <% }) %>
+        </select>
+        <select name="rating">
+            <option value="">All Ratings</option>
+            <% ['G','PG','PG13','NC16','M18','R21'].forEach(r => { %>
+                <option value="<%= r %>" <%= rating === r ? 'selected' : '' %>><%= r %></option>
+            <% }) %>
+        </select>
+        <select name="date">
+            <option value="">All Dates</option>
+            <option value="upcoming"  <%= date === 'upcoming'  ? 'selected' : '' %>>Upcoming</option>
+            <option value="released"  <%= date === 'released'  ? 'selected' : '' %>>Already Released</option>
+            <option value="thismonth" <%= date === 'thismonth' ? 'selected' : '' %>>This Month</option>
+        </select>
+        <button type="submit">Search</button>
+        <a href="/admin/movies">Clear</a>
+    </form>
+
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+
+    <% if (movies.length === 0) { %>
+        <div class="empty">No movies found.</div>
+    <% } else { %>
+        <div class="movies-grid">
+            <% movies.forEach(movie => { %>
+                <div class="movie-card">
+                    <% if (movie.posterURL) { %>
+                        <img src="<%= movie.posterURL %>" alt="<%= movie.title %>" />
+                    <% } else { %>
+                        <div class="no-poster">No Poster</div>
+                    <% } %>
+                    <div class="info">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                            <div class="title" style="margin-bottom:0"><%= movie.title %></div>
+                            <span class="badge <%= movie.isActive ? 'active' : 'archived' %>">
+                                <%= movie.isActive ? 'Active' : 'Archived' %>
+                            </span>
+                        </div>
+                        <div style="font-size:13px; color:#888; margin-bottom:12px;">
+                            <%= movie.genre %> • <%= movie.duration %> mins • <%= movie.language %> • <%= movie.rating %> • <%= new Date(movie.releaseDate).toLocaleDateString() %>
+                        </div>
+                        <div class="actions">
+                            <a href="/admin/movies/<%= movie._id %>/edit" class="btn-sm btn-edit">Edit</a>
+                            <form action="/admin/movies/<%= movie._id %>/delete" method="POST" data-confirm-delete="Delete this movie?">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <button type="submit" class="btn-sm btn-delete">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+        <%- include('../partials/pagination', { currentPage, totalPages, search, genre, language, rating, date, status, region, cinema }) %>
+    <% } %>
+</div>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,182 @@
+/* design tokens and utility classes */
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --border: #1e1e2e;
+  --red: #e50914;
+  --red-hover: #f40612;
+  --text: #ffffff;
+  --muted: #8b8b9e;
+  --green: #22c55e;
+  --green-bg: rgba(34, 197, 94, 0.12);
+  --amber: #f59e0b;
+  --amber-bg: #1a0a00;
+}
+
+/* Spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.cv-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top: 3px solid var(--red);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Centered page state (loading, error, empty) */
+.cv-centered {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  padding: 2rem;
+}
+
+@media (max-width: 480px) {
+  .cv-centered {
+    min-height: 60vh;
+    padding: 1.5rem;
+  }
+}
+
+/* Buttons */
+.cv-btn-red {
+  padding: 0.7rem 1.75rem;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: background 0.15s, transform 0.15s;
+}
+.cv-btn-red:hover { background: var(--red-hover); transform: translateY(-1px); }
+.cv-btn-red:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.cv-btn-outline {
+  padding: 0.7rem 1.75rem;
+  background: none;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+.cv-btn-outline:hover { border-color: var(--muted); }
+
+.cv-btn-back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--red);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 1.75rem;
+}
+
+/* Error banner */
+.cv-alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(229, 9, 20, 0.1);
+  border: 1px solid rgba(229, 9, 20, 0.25);
+  color: #ff6b6b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+/* Warning banner */
+.cv-alert-warning {
+  padding: 1rem 1.5rem;
+  background: var(--amber-bg);
+  border: 1px solid rgba(245, 158, 11, 0.27);
+  border-radius: 10px;
+  color: var(--amber);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.cv-alert-dismiss {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Card surface */
+.cv-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.75rem;
+}
+
+/* Section title */
+.cv-section-label {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+
+/* Form field */
+.cv-field { margin-bottom: 1.25rem; }
+
+.cv-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.cv-input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+  outline: none;
+}
+.cv-input:focus { border-color: rgba(229, 9, 20, 0.5); }
+.cv-input.error { border-color: var(--red); outline: 1px solid var(--red); }
+.cv-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.cv-field-error {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 4px;
+}

@@ -1,0 +1,140 @@
+```html
+<%- include('../partials/head', { title: 'Screening Seat Map', page: 'screenings' }) %>
+
+<div class="main">
+  <div class="top">
+    <h1>Seat Map</h1>
+    <a href="/admin/screenings" class="btn-cancel">← Back</a>
+  </div>
+
+  <div class="form-box" style="margin-bottom: 24px;">
+    <p><strong>Movie:</strong> <%= screening.movie ? screening.movie.title : '—' %></p>
+    <p><strong>Cinema:</strong> <%= screening.hall.cinema ? screening.hall.cinema.name : '—' %></p>
+    <p><strong>Hall:</strong> <%= screening.hall.name %></p>
+    <p><strong>Start:</strong> <%= new Date(screening.startTime).toLocaleString() %></p>
+    <p><strong>End:</strong> <%= new Date(screening.endTime).toLocaleString() %></p>
+  </div>
+
+  <%
+    const hall      = screening.hall;
+    const seatMap   = hall.seatMap;
+    const rows      = hall.rows;
+    const cols      = hall.columns;
+    const booked    = screening.bookedSeats || [];
+    const rowLabels = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    const typeAvailColor = {
+      Normal:     '#2ecc71',
+      Couple:     '#f59e0b',
+      Wheelchair: '#64b5f6',
+      VIP:        '#ce93d8',
+      Blocked:    '#1a1a1a',
+    };
+    const typeBookedColor = {
+      Normal:     '#e74c3c',
+      Couple:     '#c0392b',
+      Wheelchair: '#c0392b',
+      VIP:        '#c0392b',
+      Blocked:    '#1a1a1a',
+    };
+
+    let totalBookable = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const t = (seatMap && seatMap[r] && seatMap[r][c])
+                    ? seatMap[r][c]
+                    : (hall.rowTypes && hall.rowTypes[r])
+                        ? hall.rowTypes[r]
+                        : 'Normal';
+        if (t !== 'Blocked') totalBookable++;
+      }
+    }
+  %>
+
+  <div class="section-title" style="margin-bottom: 16px;">
+    Seats —
+    <span style="color:#e74c3c;">■ Occupied</span>&nbsp;
+    <span style="color:#2ecc71;">■ Normal</span>&nbsp;
+    <span style="color:#f59e0b;">■ Couple</span>&nbsp;
+    <span style="color:#64b5f6;">■ Wheelchair</span>&nbsp;
+    <span style="color:#ce93d8;">■ VIP</span>
+  </div>
+
+  <% if (booked.length >= totalBookable) { %>
+    <div class="error" style="margin-bottom: 16px;">This screening is fully sold out.</div>
+  <% } %>
+
+  <div style="overflow-x: auto;">
+    <div style="display: inline-block; border: 1px solid var(--border); border-radius: 8px; padding: 24px; background: var(--card-bg);">
+
+      <div style="text-align:center; margin-bottom:20px; padding:8px; background:var(--border); border-radius:4px; font-size:12px; letter-spacing:2px; color:var(--text-muted);">
+        SCREEN
+      </div>
+
+      <% for (let r = 0; r < rows; r++) { %>
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="width:24px; text-align:center; font-weight:600; font-size:13px; color:var(--text-muted);">
+            <%= rowLabels[r] %>
+          </span>
+
+          <% let c = 0; %>
+          <% while (c < cols) { %>
+            <%
+              const type = (seatMap && seatMap[r] && seatMap[r][c])
+                             ? seatMap[r][c]
+                             : (hall.rowTypes && hall.rowTypes[r])
+                                 ? hall.rowTypes[r]
+                                 : 'Normal';
+
+              const seatId  = rowLabels[r] + (c + 1);
+              const nextId  = rowLabels[r] + (c + 2);
+
+              const isCouple  = type === 'Couple' && c + 1 < cols &&
+                                ((seatMap && seatMap[r] && seatMap[r][c+1] === 'Couple') ||
+                                 (!seatMap && hall.rowTypes && hall.rowTypes[r] === 'Couple'));
+              const isBlocked = type === 'Blocked';
+              const isBooked  = isCouple
+                                  ? (booked.includes(seatId) || booked.includes(nextId))
+                                  : booked.includes(seatId);
+
+              const bg    = isBlocked ? '#1a1a1a' : (isBooked ? typeBookedColor[type] : typeAvailColor[type]);
+              const width = isCouple ? '70px' : '32px';
+              const label = isCouple ? (c+1) + '-' + (c+2) : (isBlocked ? '' : String(c + 1));
+              const title = isCouple ? seatId + ' & ' + nextId : seatId;
+            %>
+
+            <div
+              title="<%= title %>"
+              style="
+                width:<%= width %>;
+                height:32px;
+                border-radius:4px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:10px;
+                font-weight:600;
+                background:<%= bg %>;
+                color:<%= isBlocked ? '#444' : 'white' %>;
+                cursor:<%= isBlocked ? 'not-allowed' : 'default' %>;
+                opacity:<%= isBlocked ? '0.4' : '1' %>;
+                flex-shrink:0;
+              "
+            >
+              <%= label %>
+            </div>
+
+            <% c += isCouple ? 2 : 1; %>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; font-size:14px; color:var(--text-muted);">
+    <%= booked.length %> / <%= totalBookable %> seats occupied
+  </div>
+</div>
+
+<%- include('../partials/foot') %>
+```

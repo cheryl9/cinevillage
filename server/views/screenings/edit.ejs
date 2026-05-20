@@ -1,0 +1,37 @@
+<%- include('../partials/head', { title: 'Edit Screening', page: 'screenings' }) %>
+
+<div class="main">
+    <h1 style="margin-bottom:30px">Edit Screening</h1>
+    <div class="form-box">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form action="/admin/screenings/<%= screening._id %>/edit" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Movie</label>
+            <select name="movieId" required>
+                <% movies.forEach(movie => { %>
+                    <option value="<%= movie._id %>" <%= screening.movieId.toString() === movie._id.toString() ? 'selected' : '' %>>
+                        <%= movie.title %> (<%= movie.duration %> mins)
+                    </option>
+                <% }) %>
+            </select>
+            <label>Hall</label>
+            <select name="hallId" required>
+                <% halls.forEach(hall => { %>
+                    <% if (hall.status === 'Active') { %>
+                        <option value="<%= hall._id %>" <%= screening.hallId.toString() === hall._id.toString() ? 'selected' : '' %>>
+                            <%= hall.cinema ? hall.cinema.name + ' — ' : '' %><%= hall.name %> (Cap: <%= hall.capacity %>)
+                        </option>
+                    <% } %>
+                <% }) %>
+            </select>
+            <label>Start Date &amp; Time</label>
+            <input type="datetime-local" name="startTime" value="<%= new Date(screening.startTime).toISOString().slice(0, 16) %>" required />
+            <div class="buttons">
+                <button type="submit" class="btn">Save Changes</button>
+                <a href="/admin/screenings" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,127 @@
+<%- include('../partials/head', { title: 'Bookings', page: 'bookings' }) %>
+
+<div class="main">
+
+  <div class="top">
+    <div>
+      <h1 style="margin-bottom:6px">Bookings</h1>
+      <p class="subtitle">All customer bookings across every cinema.</p>
+    </div>
+  </div>
+
+  <% if (error) { %>
+    <div class="error"><%= error %></div>
+  <% } %>
+
+  <!-- Stats -->
+  <% 
+    const calculateAllBookings = async () => { 
+      const { getAllBookings } = require('../services/booking.service');
+      return await getAllBookings();
+    };
+  %>
+  <div class="cards" style="margin-bottom:2rem">
+    <div class="card">
+      <div class="label">Total Bookings</div>
+      <div class="value"><%= totalBookings %></div>
+    </div>
+    <div class="card">
+      <div class="label">Total Seats Booked</div>
+      <div class="value"><%= bookings.reduce((sum, b) => sum + (b.seats ? b.seats.length : 0), 0) %></div>
+    </div>
+    <div class="card">
+      <div class="label">Total Revenue</div>
+      <div class="value">$<%= bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0).toFixed(2) %></div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" action="/admin/bookings" class="search-bar">
+    <input
+      type="text"
+      name="search"
+      value="<%= search %>"
+      placeholder="Search by name or email..."
+    />
+    <select name="cinema">
+      <option value="">All Cinemas</option>
+      <% cinemas.forEach(c => { %>
+        <option value="<%= c %>" <%= cinema === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+    <button type="submit">Filter</button>
+    <% if (search || cinema) { %>
+      <a href="/admin/bookings">Clear</a>
+    <% } %>
+  </form>
+
+  <!-- Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Movie</th>
+        <th>Cinema</th>
+        <th>Hall</th>
+        <th>Date &amp; Time</th>
+        <th>Seats</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Booked At</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (bookings.length === 0) { %>
+        <tr>
+          <td colspan="9" class="empty">No bookings found.</td>
+        </tr>
+      <% } else { %>
+        <% bookings.forEach(booking => { %>
+          <tr>
+            <td>
+              <div style="font-weight:600"><%= booking.customerName || '—' %></div>
+              <div style="font-size:12px;color:#666"><%= booking.customerEmail || '' %></div>
+            </td>
+            <td><%= booking.movie ? booking.movie.title : '—' %></td>
+            <td><%= booking.cinema ? booking.cinema.name : '—' %></td>
+            <td><%= booking.hall ? booking.hall.name : '—' %></td>
+            <td>
+              <% if (booking.screening && booking.screening.startTime) { %>
+                <div><%= new Date(booking.screening.startTime).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' }) %></div>
+                <div style="font-size:12px;color:#666"><%= new Date(booking.screening.startTime).toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit', hour12: true }) %></div>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+            <td>
+              <% if (booking.seats && booking.seats.length > 0) { %>
+                <span><%= booking.seats.join(', ') %></span>
+                <span style="font-size:11px;color:#666;margin-left:4px">(<%= booking.seats.length %>)</span>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+            <td style="font-weight:600;color:#e50914">$<%= (booking.totalPrice || 0).toFixed(2) %></td>
+            <td>
+              <span class="badge <%= (booking.status || 'confirmed').toLowerCase() %>">
+                <%= booking.status || 'Confirmed' %>
+              </span>
+            </td>
+            <td style="font-size:12px;color:#666">
+              <% if (booking.createdAt) { %>
+                <div><%= new Date(booking.createdAt).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }) %></div>
+                <div><%= new Date(booking.createdAt).toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit', hour12: true }) %></div>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+  <%- include('../partials/pagination', { currentPage, totalPages, search, cinema, genre: '', language: '', rating: '', date: '', status: '', region: '' }) %>
+
+</div>
+
+<%- include('../partials/foot') %>

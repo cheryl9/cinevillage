@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title: 'Cinemas', page: 'cinemas' }) %>
+
+<div class="main">
+    <h1 style="margin-bottom:30px">Create New Cinema</h1>
+    <div class="form-box">
+        <% if (error) { %><div class="error"><%= error %></div><% } %>
+        <form action="/admin/cinemas/create" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label>Cinema Name</label>
+            <input type="text" name="name" placeholder="e.g. CineVillage Paya Lebar" required />
+            <label>Region</label>
+            <select name="region" required>
+                <option value="">Select region...</option>
+                <% regions.forEach(r => { %>
+                    <option value="<%= r %>"><%= r %></option>
+                <% }) %>
+            </select>
+            <label>Status</label>
+            <select name="status">
+                <option value="Active">Active</option>
+                <option value="Closed">Closed</option>
+            </select>
+            <div class="buttons">
+                <button type="submit" class="btn">Create Cinema</button>
+                <a href="/admin/cinemas" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/foot') %>

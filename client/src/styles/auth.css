@@ -1,0 +1,252 @@
+/* styles for login and register pages */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+.cv-auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.cv-auth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 50%, rgba(229,9,20,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 80% 20%, rgba(88,28,135,0.06) 0%, transparent 60%);
+}
+.cv-auth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+.cv-auth-filmstrip {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  height: 100%;
+  opacity: 0.04;
+  display: flex;
+  flex-direction: column;
+}
+.cv-auth-filmstrip.left  { left: 60px; }
+.cv-auth-filmstrip.right { right: 60px; }
+.cv-auth-filmstrip-hole {
+  width: 100%;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+.cv-auth-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 40px 36px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+.cv-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.cv-auth-brand-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--red);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cv-auth-brand-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.cv-auth-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.cv-auth-subtitle {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 28px;
+}
+
+/* Fields */
+.cv-auth-field { margin-bottom: 16px; }
+.cv-auth-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #666;
+  margin-bottom: 8px;
+}
+.cv-auth-input-wrap { position: relative; }
+.cv-auth-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: #e5e5e5;
+  transition: border-color 0.2s, background 0.2s;
+  outline: none;
+  box-sizing: border-box;
+}
+.cv-auth-input::placeholder { color: #444; }
+.cv-auth-input:focus {
+  border-color: rgba(229,9,20,0.5);
+  background: rgba(255,255,255,0.07);
+}
+.cv-auth-input.has-toggle { padding-right: 48px; }
+.cv-auth-input.invalid    { border-color: rgba(229,9,20,0.5); }
+
+.cv-auth-field-hint { font-size: 11px; margin-top: 5px; color: #ff6b6b; }
+
+/* Two-column row for name + phone */
+.cv-auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Show/hide toggle */
+.cv-auth-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #555;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s;
+}
+.cv-auth-toggle:hover { color: #aaa; }
+
+/* Submit */
+.cv-auth-submit {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, opacity 0.2s;
+}
+.cv-auth-submit:hover:not(:disabled) { background: var(--red-hover); transform: translateY(-1px); }
+.cv-auth-submit:disabled             { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Password strength */
+.cv-pw-strength { display: flex; gap: 4px; margin-top: 8px; }
+.cv-pw-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  transition: background 0.3s;
+}
+.cv-pw-bar.weak   { background: var(--red); }
+.cv-pw-bar.fair   { background: var(--amber); }
+.cv-pw-bar.strong { background: var(--green); }
+.cv-pw-label { font-size: 11px; margin-top: 5px; color: #555; }
+
+/* Success banner */
+.cv-auth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.25);
+  color: var(--green);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* Error alert */
+.cv-alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(229,9,20,0.1);
+  border: 1px solid rgba(229,9,20,0.3);
+  color: #ff6b6b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* Success alert */
+.cv-alert-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.25);
+  color: #22c55e;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* Footer link */
+.cv-auth-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 13px;
+  color: #555;
+}
+.cv-auth-footer a { color: var(--red); font-weight: 600; text-decoration: none; }
+.cv-auth-footer a:hover { text-decoration: underline; }
+
+.cv-auth-terms {
+  font-size: 11px;
+  color: #444;
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.5;
+}
